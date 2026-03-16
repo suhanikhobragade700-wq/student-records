@@ -1,0 +1,84 @@
+{
+  "students": [
+    {
+      "id": "std1",
+      "rollNo": "CS2101",
+      "name": "Arjun Sharma",
+      "branch": "CSE",
+      "year": "3rd Year",
+      "marks": 88,
+      "email": "arjun@college.in",
+      "phone": "9876543210",
+      "address": "Pune, MH",
+      "password": "pass1234",
+      "status": "approved"
+    },
+    {
+      "id": "std2",
+      "rollNo": "EC2205",
+      "name": "Priya Nair",
+      "branch": "ECE",
+      "year": "2nd Year",
+      "marks": 74,
+      "email": "priya@college.in",
+      "phone": "9012345678",
+      "address": "Kochi, KL",
+      "password": "pass1234",
+      "status": "approved"
+    },
+    {
+      "id": "std3",
+      "rollNo": "ME1903",
+      "name": "Rahul Verma",
+      "branch": "ME",
+      "year": "4th Year",
+      "marks": 62,
+      "email": "rahul@college.in",
+      "phone": "8765432109",
+      "address": "Jaipur, RJ",
+      "password": "pass1234",
+      "status": "approved"
+    },
+    {
+      "id": "std4",
+      "rollNo": "IT2401",
+      "name": "Sneha Iyer",
+      "branch": "IT",
+      "year": "1st Year",
+      "marks": 95,
+      "email": "sneha@college.in",
+      "phone": "9123456789",
+      "address": "Chennai, TN",
+      "password": "pass1234",
+      "status": "approved"
+    },
+    {
+      "id": "std5",
+      "rollNo": "CE2302",
+      "name": "Mohammed Ali",
+      "branch": "CE",
+      "year": "2nd Year",
+      "marks": 55,
+      "email": "ali@college.in",
+      "phone": "9234567890",
+      "address": "Hyderabad, TS",
+      "password": "pass1234",
+      "status": "approved"
+    },
+    {
+      "id": "std_fppxjz7o",
+      "rollNo": "3k18",
+      "name": "Ishwari K.",
+      "branch": "CSE",
+      "year": "3rd Year",
+      "email": "ishwari@gmail.com",
+      "phone": "1234567890",
+      "address": "",
+      "password": "1234567890",
+      "submittedAt": "13/3/2026",
+      "marks": 100,
+      "status": "approved"
+    }
+  ],
+  "pending": []
+}

@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudentPro | Records System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --pink:#ff3d9a;--yellow:#ffe135;--cyan:#00e5ff;--green:#00e676;
+      --orange:#ff6d00;--purple:#b44bff;--blue:#4d8bff;
+      --bg:#0e0e14;--surface:#16161f;--card:#1c1c28;--border:#2a2a3a;
+      --text:#f0eeff;--muted:#6b6880;--radius:16px;
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+    /* ── LANDING ── */
+    .landing{min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:radial-gradient(ellipse at 20% 50%,rgba(255,61,154,.12) 0%,transparent 60%),
+                 radial-gradient(ellipse at 80% 20%,rgba(0,229,255,.1) 0%,transparent 60%),var(--bg);}
+    .landing-inner{text-align:center;max-width:640px;padding:2rem;}
+    .landing-logo{font-family:'Unbounded',sans-serif;font-size:3rem;font-weight:900;letter-spacing:-2px;margin-bottom:.5rem;}
+    .landing-logo span{color:var(--pink);}
+    .landing-sub{color:var(--muted);font-size:1rem;margin-bottom:3rem;}
+    .portal-cards{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+    .portal-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem 1.5rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+    .portal-card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;opacity:.15;transition:opacity .25s;}
+    .portal-card.admin::before{background:var(--pink);}
+    .portal-card.student::before{background:var(--cyan);}
+    .portal-card:hover{transform:translateY(-4px);}
+    .portal-card.admin:hover{border-color:var(--pink);box-shadow:0 12px 40px rgba(255,61,154,.2);}
+    .portal-card.student:hover{border-color:var(--cyan);box-shadow:0 12px 40px rgba(0,229,255,.2);}
+    .portal-card:hover::before{opacity:.25;}
+    .portal-icon{font-size:2.5rem;margin-bottom:1rem;}
+    .portal-name{font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;margin-bottom:.4rem;}
+    .portal-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+    /* ── SCREENS ── */
+    .screen{display:none;} .screen.active{display:block;}
+
+    /* ── AUTH ── */
+    .auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+    .auth-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:2.5rem;width:100%;max-width:460px;position:relative;overflow:hidden;}
+    .auth-card.admin-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,61,154,.2) 0%,transparent 70%);border-radius:50%;}
+    .auth-card.student-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(0,229,255,.2) 0%,transparent 70%);border-radius:50%;}
+    .auth-back{background:none;border:none;color:var(--muted);font-size:.82rem;cursor:pointer;display:flex;align-items:center;gap:6px;margin-bottom:1.5rem;font-family:'DM Sans',sans-serif;transition:color .2s;position:relative;z-index:1;}
+    .auth-back:hover{color:var(--text);}
+    .auth-title{font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:900;margin-bottom:.3rem;position:relative;z-index:1;}
+    .auth-title.pink span{color:var(--pink);} .auth-title.cyan span{color:var(--cyan);}
+    .auth-sub{color:var(--muted);font-size:.82rem;margin-bottom:2rem;position:relative;z-index:1;}
+
+    /* tabs inside auth */
+    .auth-tabs{display:flex;gap:0;margin-bottom:1.5rem;background:var(--surface);border-radius:10px;padding:4px;position:relative;z-index:1;}
+    .auth-tab{flex:1;padding:8px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;border-radius:8px;transition:all .2s;}
+    .auth-tab.active{background:var(--card);color:var(--text);}
+
+    /* ── FIELDS ── */
+    .field{margin-bottom:1rem;position:relative;z-index:1;}
+    .field label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+    .field input,.field select,.field textarea{width:100%;padding:11px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+    .field input:focus,.field select:focus{border-color:var(--pink);}
+    .field input::placeholder{color:var(--muted);}
+    .field select option{background:var(--surface);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+    /* ── BUTTONS ── */
+    .btn{font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;padding:11px 22px;border-radius:10px;border:none;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:7px;}
+    .btn-pink{background:var(--pink);color:#fff;}
+    .btn-pink:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,61,154,.4);}
+    .btn-pink:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+    .btn-cyan{background:var(--cyan);color:#000;}
+    .btn-cyan:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,255,.3);}
+    .btn-cyan:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+    .btn-green{background:var(--green);color:#000;}
+    .btn-green:hover{filter:brightness(1.1);transform:translateY(-1px);}
+    .btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);}
+    .btn-outline:hover{border-color:var(--pink);color:var(--pink);}
+    .btn-ghost-danger{background:transparent;color:#ff4d4d;border:1px solid #ff4d4d;padding:6px 14px;font-size:.75rem;}
+    .btn-ghost-danger:hover{background:#ff4d4d;color:#fff;}
+    .btn-ghost-edit{background:transparent;color:var(--cyan);border:1px solid var(--cyan);padding:6px 14px;font-size:.75rem;}
+    .btn-ghost-edit:hover{background:var(--cyan);color:#000;}
+    .btn-ghost-green{background:transparent;color:var(--green);border:1px solid var(--green);padding:6px 14px;font-size:.75rem;}
+    .btn-ghost-green:hover{background:var(--green);color:#000;}
+    .btn-sm{padding:8px 16px;font-size:.78rem;}
+
+    /* ── APP LAYOUT ── */
+    .app{display:flex;min-height:100vh;}
+    .sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;position:fixed;top:0;left:0;bottom:0;z-index:50;}
+    .sidebar-logo{font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;padding:.5rem .5rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1.2rem;letter-spacing:-.5px;}
+    .sidebar-logo .pink{color:var(--pink);} .sidebar-logo .cyan{color:var(--cyan);}
+    .sidebar-role{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-top:2px;font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:.85rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;margin-bottom:4px;border:none;background:none;width:100%;text-align:left;}
+    .nav-item:hover{background:var(--card);color:var(--text);}
+    .nav-item.active{background:var(--card);color:var(--text);}
+    .nav-dot{width:6px;height:6px;border-radius:50%;opacity:0;transition:opacity .2s;flex-shrink:0;}
+    .nav-item.active .nav-dot{opacity:1;}
+    .nav-badge{margin-left:auto;background:var(--pink);color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:20px;font-family:'Unbounded',sans-serif;}
+    .sidebar-bottom{margin-top:auto;}
+    .logout-btn{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:.85rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;border:none;background:none;width:100%;text-align:left;}
+    .logout-btn:hover{color:#ff4d4d;background:rgba(255,77,77,.08);}
+    .main{margin-left:240px;flex:1;padding:2rem 2.5rem;min-height:100vh;}
+
+    /* ── PAGES ── */
+    .page{display:none;animation:fadeIn .35s ease;} .page.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ── PAGE HEADER ── */
+    .page-header{margin-bottom:2rem;}
+    .page-header h1{font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:900;letter-spacing:-.5px;}
+    .page-header p{color:var(--muted);font-size:.82rem;margin-top:4px;}
+
+    /* ── STATS ── */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem 1.5rem;position:relative;overflow:hidden;transition:transform .2s;}
+    .stat-card:hover{transform:translateY(-2px);}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+    .stat-card.c1::before{background:var(--pink);} .stat-card.c2::before{background:var(--cyan);}
+    .stat-card.c3::before{background:var(--yellow);} .stat-card.c4::before{background:var(--green);}
+    .stat-card.c5::before{background:var(--orange);}
+    .stat-glow{position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:.12;}
+    .c1 .stat-glow{background:var(--pink);} .c2 .stat-glow{background:var(--cyan);}
+    .c3 .stat-glow{background:var(--yellow);} .c4 .stat-glow{background:var(--green);}
+    .c5 .stat-glow{background:var(--orange);}
+    .stat-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:.5rem;}
+    .stat-value{font-family:'Unbounded',sans-serif;font-size:2rem;font-weight:900;}
+    .c1 .stat-value{color:var(--pink);} .c2 .stat-value{color:var(--cyan);}
+    .c3 .stat-value{color:var(--yellow);} .c4 .stat-value{color:var(--green);}
+    .c5 .stat-value{color:var(--orange);}
+
+    /* ── PENDING CARDS ── */
+    .pending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;}
+    .pending-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;position:relative;overflow:hidden;}
+    .pending-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);}
+    .pending-name{font-family:'Unbounded',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:.3rem;}
+    .pending-meta{font-size:.75rem;color:var(--muted);margin-bottom:1rem;}
+    .pending-actions{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;}
+    .pending-marks-input{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;width:80px;outline:none;}
+    .pending-marks-input:focus{border-color:var(--green);}
+    .empty-pending{text-align:center;padding:3rem;color:var(--muted);font-size:.85rem;}
+
+    /* ── PROFILE ── */
+    .profile-hero{background:linear-gradient(135deg,rgba(0,229,255,.1) 0%,rgba(180,75,255,.1) 100%);border:1px solid var(--border);border-radius:20px;padding:2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+    .profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:900;color:#000;flex-shrink:0;}
+    .profile-name{font-family:'Unbounded',sans-serif;font-size:1.4rem;font-weight:900;margin-bottom:4px;}
+    .profile-meta{color:var(--muted);font-size:.82rem;}
+    .profile-marks{margin-left:auto;text-align:right;}
+    .marks-big{font-family:'Unbounded',sans-serif;font-size:3rem;font-weight:900;color:var(--cyan);line-height:1;}
+    .marks-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+    /* ── TABLE ── */
+    .toolbar{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center;}
+    .search-wrap{flex:1;min-width:200px;position:relative;}
+    .search-wrap input{width:100%;padding:10px 14px 10px 36px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s;}
+    .search-wrap input:focus{border-color:var(--pink);}
+    .search-wrap::before{content:'🔍';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.82rem;}
+    .filter-sel{padding:10px 14px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;cursor:pointer;}
+    .filter-sel option{background:var(--card);}
+    .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+    table{width:100%;border-collapse:collapse;}
+    thead{background:var(--surface);}
+    th{text-align:left;padding:13px 16px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);cursor:pointer;user-select:none;transition:color .2s;}
+    th:hover{color:var(--pink);} th.sorted{color:var(--pink);}
+    td{padding:13px 16px;font-size:.83rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(255,61,154,.03);}
+    .td-actions{display:flex;gap:8px;}
+    .roll-badge{font-family:'Unbounded',sans-serif;font-size:.65rem;font-weight:700;color:var(--pink);}
+    .roll-badge.cyan{color:var(--cyan);}
+    .grade-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+    .grade-A{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.3);}
+    .grade-B{background:rgba(0,229,255,.15);color:var(--cyan);border:1px solid rgba(0,229,255,.3);}
+    .grade-C{background:rgba(255,225,53,.15);color:var(--yellow);border:1px solid rgba(255,225,53,.3);}
+    .grade-D{background:rgba(255,109,0,.15);color:var(--orange);border:1px solid rgba(255,109,0,.3);}
+    .grade-F{background:rgba(255,77,77,.15);color:#ff4d4d;border:1px solid rgba(255,77,77,.3);}
+    .empty-state{text-align:center;padding:4rem;color:var(--muted);}
+    .pagination{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;font-size:.75rem;color:var(--muted);}
+    .pg-btns{display:flex;gap:6px;}
+    .pg-btn{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.75rem;transition:all .15s;}
+    .pg-btn:hover,.pg-btn.active{background:var(--pink);color:#fff;border-color:var(--pink);}
+    .pg-btn:disabled{opacity:.3;pointer-events:none;}
+    .rank-num{font-family:'Unbounded',sans-serif;font-size:.8rem;font-weight:900;}
+    .rank-1{color:var(--yellow);} .rank-2{color:#c0c0c0;} .rank-3{color:#cd7f32;}
+    .my-row td{background:rgba(0,229,255,.06)!important;}
+    .you-badge{background:var(--cyan);color:#000;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:8px;}
+
+    /* ── VIEW GRID ── */
+    .view-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .view-field{background:var(--surface);border-radius:10px;padding:.9rem 1rem;}
+    .view-field .vf-label{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:4px;}
+    .view-field .vf-value{font-size:.88rem;font-weight:500;}
+
+    /* ── MODAL ── */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+    .overlay.open{opacity:1;pointer-events:all;}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;width:100%;max-width:540px;transform:translateY(16px) scale(.97);transition:transform .25s ease;max-height:90vh;overflow-y:auto;}
+    .overlay.open .modal{transform:translateY(0) scale(1);}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+    .modal-title{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;}
+    .modal-close{width:32px;height:32px;border-radius:50%;background:var(--border);border:none;color:var(--muted);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+    .modal-close:hover{background:#ff4d4d;color:#fff;}
+    .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem;}
+    .confirm-modal{max-width:380px;text-align:center;}
+    .confirm-modal .c-icon{font-size:3rem;margin-bottom:1rem;}
+    .confirm-modal p{color:var(--muted);font-size:.82rem;margin:.5rem 0 1.5rem;}
+
+    /* ── SUCCESS BANNER ── */
+    .success-banner{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.3);border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--green);}
+
+    /* ── TOAST ── */
+    .toasts{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:8px;}
+    .toast{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--pink);border-radius:10px;padding:12px 18px;font-size:.8rem;animation:toastIn .3s ease;max-width:300px;}
+    .toast.success{border-left-color:var(--green);} .toast.error{border-left-color:#ff4d4d;}
+    .toast.warn{border-left-color:var(--orange);}
+    @keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+    ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:var(--bg);} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+    @media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:1.5rem 1rem;}.stats-grid{grid-template-columns:1fr 1fr;}.form-row,.view-grid{grid-template-columns:1fr;}.portal-cards{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<!-- ══ LANDING ══ -->
+<div class="screen active" id="screen-landing">
+  <div class="landing">
+    <div class="landing-inner">
+      <div class="landing-logo">Student<span>Pro</span></div>
+      <div class="landing-sub">Records Management System — Choose your portal</div>
+      <div class="portal-cards">
+        <div class="portal-card admin" onclick="showScreen('screen-admin-login')">
+          <div class="portal-icon">🛡️</div>
+          <div class="portal-name">Admin Portal</div>
+          <div class="portal-desc">Manage student records, approve registrations, view analytics.</div>
+        </div>
+        <div class="portal-card student" onclick="showScreen('screen-student-auth')">
+          <div class="portal-icon">🎓</div>
+          <div class="portal-name">Student Portal</div>
+          <div class="portal-desc">Register or login to view your profile, marks and rankings.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN LOGIN ══ -->
+<div class="screen" id="screen-admin-login">
+  <div class="auth-screen">
+    <div class="auth-card admin-card">
+      <button class="auth-back" onclick="showScreen('screen-landing')">← Back</button>
+      <div class="auth-title pink">Admin <span>Login</span></div>
+      <div class="auth-sub">Access the student management dashboard</div>
+      <div class="field"><label>Username</label><input type="text" id="adminUser" placeholder="admin"/></div>
+      <div class="field"><label>Password</label><input type="password" id="adminPass" placeholder="••••••" onkeydown="if(event.key==='Enter')doAdminLogin()"/></div>
+      <button class="btn btn-pink" style="width:100%;justify-content:center;margin-top:.5rem" onclick="doAdminLogin()">Login to Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STUDENT AUTH (Login + Register tabs) ══ -->
+<div class="screen" id="screen-student-auth">
+  <div class="auth-screen">
+    <div class="auth-card student-card">
+      <button class="auth-back" onclick="showScreen('screen-landing')">← Back</button>
+      <div class="auth-title cyan">Student <span>Portal</span></div>
+      <div class="auth-sub">Login or create a new account</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="auth-login">
+        <div class="field"><label>Roll No</label><input type="text" id="sLoginRoll" placeholder="e.g. CS2101"/></div>
+        <div class="field"><label>Password</label><input type="password" id="sLoginPass" placeholder="••••••" onkeydown="if(event.key==='Enter')doStudentLogin()"/></div>
+        <button class="btn btn-cyan" style="width:100%;justify-content:center;margin-top:.5rem" id="loginBtn" onclick="doStudentLogin()">Login →</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="auth-register" style="display:none">
+        <div id="registerSuccess" style="display:none" class="success-banner">✅ Registration submitted! Admin will approve your account soon.</div>
+        <div class="form-row">
+          <div class="field"><label>Roll No *</label><input type="text" id="rRollNo" placeholder="e.g. CS2101"/></div>
+          <div class="field"><label>Full Name *</label><input type="text" id="rName" placeholder="Your name"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Branch *</label>
+            <select id="rBranch"><option value="">Select</option><option>CSE</option><option>ECE</option><option>ME</option><option>CE</option><option>IT</option><option>EE</option></select>
+          </div>
+          <div class="field"><label>Year *</label>
+            <select id="rYear"><option value="">Select</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Email</label><input type="email" id="rEmail" placeholder="email@college.in"/></div>
+          <div class="field"><label>Phone</label><input type="text" id="rPhone" placeholder="+91 XXXXX XXXXX"/></div>
+        </div>
+        <div class="field"><label>Password *</label><input type="password" id="rPassword" placeholder="Choose a password"/></div>
+        <button class="btn btn-cyan" style="width:100%;justify-content:center;margin-top:.5rem" id="registerBtn" onclick="doRegister()">Submit Registration →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN DASHBOARD ══ -->
+<div class="screen" id="screen-admin">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-logo">Student<span class="pink">Pro</span><div class="sidebar-role">Admin Panel</div></div>
+      <button class="nav-item active" id="anav-dashboard" onclick="adminPage('dashboard')"><span class="nav-dot" style="background:var(--pink)"></span>📊 Dashboard</button>
+      <button class="nav-item" id="anav-approvals" onclick="adminPage('approvals')"><span class="nav-dot" style="background:var(--orange)"></span>⏳ Approvals <span class="nav-badge" id="pendingBadge" style="display:none">0</span></button>
+      <button class="nav-item" id="anav-students" onclick="adminPage('students')"><span class="nav-dot" style="background:var(--cyan)"></span>👤 Students</button>
+      <div class="sidebar-bottom"><button class="logout-btn" onclick="doLogout()">🚪 Logout</button></div>
+    </aside>
+    <main class="main">
+
+      <!-- Dashboard -->
+      <div class="page active" id="apage-dashboard">
+        <div class="page-header"><h1>Dashboard</h1><p>Overview of all student records</p></div>
+        <div class="stats-grid" style="grid-template-columns:repeat(5,1fr)">
+          <div class="stat-card c1"><div class="stat-glow"></div><div class="stat-label">Total Students</div><div class="stat-value" id="s-total">—</div></div>
+          <div class="stat-card c2"><div class="stat-glow"></div><div class="stat-label">Avg Marks</div><div class="stat-value" id="s-avg">—</div></div>
+          <div class="stat-card c3"><div class="stat-glow"></div><div class="stat-label">Highest</div><div class="stat-value" id="s-top">—</div></div>
+          <div class="stat-card c4"><div class="stat-glow"></div><div class="stat-label">Grade A</div><div class="stat-value" id="s-gradeA">—</div></div>
+          <div class="stat-card c5"><div class="stat-glow"></div><div class="stat-label">Pending</div><div class="stat-value" id="s-pending">—</div></div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem">
+          <div style="font-family:'Unbounded',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:1.2rem">Grade Distribution</div>
+          <div id="gradeBars"></div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
+            <div style="font-family:'Unbounded',sans-serif;font-size:.9rem;font-weight:700">Recent Students</div>
+            <button class="btn btn-outline btn-sm" onclick="adminPage('students')">View All →</button>
+          </div>
+          <div id="recentStudents"></div>
+        </div>
+      </div>
+
+      <!-- Approvals -->
+      <div class="page" id="apage-approvals">
+        <div class="page-header"><h1>Pending Approvals</h1><p>Review and approve student registration requests</p></div>
+        <div class="pending-grid" id="pendingGrid"></div>
+      </div>
+
+      <!-- Students -->
+      <div class="page" id="apage-students">
+        <div class="page-header">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+            <div><h1>Students</h1><p>Manage all approved student records</p></div>
+            <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+              <button class="btn btn-ghost-danger btn-sm" onclick="askClearAll()">🗑 Clear All</button>
+              <button class="btn btn-pink" onclick="openAddModal()">+ Add Student</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><input id="searchInput" placeholder="Search name, roll no, branch..." oninput="renderTable()"/></div>
+          <select class="filter-sel" id="filterBranch" onchange="renderTable()"><option value="">All Branches</option><option>CSE</option><option>ECE</option><option>ME</option><option>CE</option><option>IT</option><option>EE</option></select>
+          <select class="filter-sel" id="filterGrade" onchange="renderTable()"><option value="">All Grades</option><option>A</option><option>B</option><option>C</option><option>D</option><option>F</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th onclick="sortBy('rollNo')" id="th-rollNo">Roll No</th>
+              <th onclick="sortBy('name')" id="th-name">Name</th>
+              <th onclick="sortBy('branch')" id="th-branch">Branch</th>
+              <th onclick="sortBy('year')" id="th-year">Year</th>
+              <th onclick="sortBy('marks')" id="th-marks">Marks</th>
+              <th>Grade</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state" style="display:none"><p>No students found.</p></div>
+        </div>
+        <div class="pagination"><div id="pageInfo"></div><div class="pg-btns" id="pgBtns"></div></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══ STUDENT DASHBOARD ══ -->
+<div class="screen" id="screen-student">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-logo">Student<span class="cyan">Pro</span><div class="sidebar-role" id="studentRoleLabel">Student</div></div>
+      <button class="nav-item active" id="snav-profile" onclick="studentPage('profile')"><span class="nav-dot" style="background:var(--cyan)"></span>👤 My Profile</button>
+      <button class="nav-item" id="snav-classlist" onclick="studentPage('classlist')"><span class="nav-dot" style="background:var(--purple)"></span>📋 Class List</button>
+      <button class="nav-item" id="snav-rankings" onclick="studentPage('rankings')"><span class="nav-dot" style="background:var(--yellow)"></span>🏆 Rankings</button>
+      <div class="sidebar-bottom"><button class="logout-btn" onclick="doLogout()">🚪 Logout</button></div>
+    </aside>
+    <main class="main">
+
+      <!-- Profile -->
+      <div class="page active" id="spage-profile">
+        <div class="page-header"><h1>My Profile</h1><p>Your academic information</p></div>
+        <div class="profile-hero">
+          <div class="profile-avatar" id="profileAvatar">?</div>
+          <div>
+            <div class="profile-name" id="profileName">—</div>
+            <div class="profile-meta" id="profileMeta">—</div>
+          </div>
+          <div class="profile-marks">
+            <div class="marks-big" id="profileMarks">—</div>
+            <div class="marks-label">out of 100</div>
+            <div style="margin-top:6px" id="profileGradePill"></div>
+          </div>
+        </div>
+        <div class="view-grid" id="profileDetails"></div>
+      </div>
+
+      <!-- Class List -->
+      <div class="page" id="spage-classlist">
+        <div class="page-header"><h1>Class List</h1><p>All approved students — read only</p></div>
+        <div class="toolbar">
+          <div class="search-wrap"><input id="classSearch" placeholder="Search name or roll no..." oninput="renderClassList()"/></div>
+          <select class="filter-sel" id="classBranch" onchange="renderClassList()"><option value="">All Branches</option><option>CSE</option><option>ECE</option><option>ME</option><option>CE</option><option>IT</option><option>EE</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Roll No</th><th>Name</th><th>Branch</th><th>Year</th><th>Marks</th><th>Grade</th></tr></thead>
+            <tbody id="classBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Rankings -->
+      <div class="page" id="spage-rankings">
+        <div class="page-header"><h1>Rankings</h1><p>Class leaderboard by marks</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rank</th><th>Name</th><th>Roll No</th><th>Branch</th><th>Marks</th><th>Grade</th></tr></thead>
+            <tbody id="rankBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="formTitle">Add Student</div><button class="modal-close" onclick="closeFormModal()">✕</button></div>
+    <div class="form-row">
+      <div class="field"><label>Roll No *</label><input id="f-rollNo" placeholder="e.g. CS2101"/></div>
+      <div class="field"><label>Full Name *</label><input id="f-name" placeholder="Student name"/></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Branch *</label><select id="f-branch"><option value="">Select</option><option>CSE</option><option>ECE</option><option>ME</option><option>CE</option><option>IT</option><option>EE</option></select></div>
+      <div class="field"><label>Year *</label><select id="f-year"><option value="">Select</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Marks (0–100) *</label><input id="f-marks" type="number" min="0" max="100" placeholder="85"/></div>
+      <div class="field"><label>Student Password</label><input id="f-password" placeholder="Default: pass1234"/></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Email</label><input id="f-email" type="email" placeholder="student@email.com"/></div>
+      <div class="field"><label>Phone</label><input id="f-phone" placeholder="+91 XXXXX"/></div>
+    </div>
+    <div class="field"><label>Address</label><input id="f-address" placeholder="City, State"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeFormModal()">Cancel</button>
+      <button class="btn btn-pink" onclick="saveStudent()" id="saveBtn">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="overlay" id="viewOverlay">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header"><div class="modal-title" id="viewName">Student Details</div><button class="modal-close" onclick="closeViewModal()">✕</button></div>
+    <div class="view-grid" id="viewContent"></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeViewModal()">Close</button><button class="btn btn-ghost-edit" id="viewEditBtn">Edit Student</button></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal confirm-modal">
+    <div class="c-icon">⚠️</div>
+    <div class="modal-title" id="confirmTitle">Are you sure?</div>
+    <p id="confirmMsg">This action cannot be undone.</p>
+    <div class="modal-footer" style="justify-content:center"><button class="btn btn-outline" onclick="closeConfirm()">Cancel</button><button class="btn btn-ghost-danger" onclick="runConfirm()">Confirm</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toastBox"></div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+  let students=[], rankings=[], pending=[];
+  let editId=null, confirmCb=null;
+  let sortKey='rollNo', sortAsc=true, currentPage=1;
+  const PAGE_SIZE=8;
+  let currentStudent=null;
+
+  async function api(method,path,body){
+    try{
+      const res=await fetch(API+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+      if(!res.ok){const e=await res.json();throw new Error(e.error||'Request failed');}
+      return res.json();
+    }catch(e){
+      if(e.message==='Failed to fetch')throw new Error('Cannot connect to server. Is it running?');
+      throw e;
+    }
+  }
+
+  // ── SCREENS ──
+  function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+  // ── AUTH TAB ──
+  function switchAuthTab(tab){
+    document.getElementById('auth-login').style.display=tab==='login'?'block':'none';
+    document.getElementById('auth-register').style.display=tab==='register'?'block':'none';
+    document.getElementById('tab-login').classList.toggle('active',tab==='login');
+    document.getElementById('tab-register').classList.toggle('active',tab==='register');
+  }
+
+  // ── ADMIN LOGIN ──
+  function doAdminLogin(){
+    const u=document.getElementById('adminUser').value, p=document.getElementById('adminPass').value;
+    if(u==='admin'&&p==='admin123'){showScreen('screen-admin');loadDashboard();}
+    else toast('Invalid username or password.','error');
+  }
+
+  // ── STUDENT REGISTER ──
+  async function doRegister(){
+    const rollNo=document.getElementById('rRollNo').value.trim(), name=document.getElementById('rName').value.trim();
+    const branch=document.getElementById('rBranch').value, year=document.getElementById('rYear').value;
+    const password=document.getElementById('rPassword').value;
+    if(!rollNo||!name||!branch||!year||!password){toast('Fill all required fields.','error');return;}
+    const btn=document.getElementById('registerBtn'); btn.textContent='Submitting...'; btn.disabled=true;
+    try{
+      await api('POST','/register',{rollNo,name,branch,year,password,email:document.getElementById('rEmail').value.trim(),phone:document.getElementById('rPhone').value.trim()});
+      document.getElementById('registerSuccess').style.display='flex';
+      ['rRollNo','rName','rBranch','rYear','rEmail','rPhone','rPassword'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      toast('Registration submitted! Waiting for admin approval.','success');
+    }catch(e){toast(e.message,'error');}
+    finally{btn.textContent='Submit Registration →';btn.disabled=false;}
+  }
+
+  // ── STUDENT LOGIN ──
+  async function doStudentLogin(){
+    const roll=document.getElementById('sLoginRoll').value.trim(), pass=document.getElementById('sLoginPass').value;
+    if(!roll||!pass){toast('Enter Roll No and password.','error');return;}
+    const btn=document.getElementById('loginBtn'); btn.textContent='Logging in...'; btn.disabled=true;
+    try{
+      currentStudent=await api('POST','/student-login',{rollNo:roll,password:pass});
+      document.getElementById('studentRoleLabel').textContent=currentStudent.rollNo;
+      showScreen('screen-student'); loadStudentPortal();
+    }catch(e){toast(e.message,'error');}
+    finally{btn.textContent='Login →';btn.disabled=false;}
+  }
+
+  function doLogout(){
+    currentStudent=null;
+    document.getElementById('adminUser').value=''; document.getElementById('adminPass').value='';
+    document.getElementById('sLoginRoll').value=''; document.getElementById('sLoginPass').value='';
+    showScreen('screen-landing');
+  }
+
+  // ── ADMIN PAGES ──
+  function adminPage(id){
+    document.querySelectorAll('#screen-admin .page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('#screen-admin .nav-item').forEach(n=>{n.classList.remove('active');n.querySelector('.nav-dot').style.opacity='0';});
+    document.getElementById('apage-'+id).classList.add('active');
+    const nav=document.getElementById('anav-'+id);
+    if(nav){nav.classList.add('active');nav.querySelector('.nav-dot').style.opacity='1';}
+    if(id==='dashboard')loadDashboard();
+    if(id==='approvals')loadPending();
+    if(id==='students')loadStudents();
+  }
+
+  // ── DASHBOARD ──
+  async function loadDashboard(){
+    try{
+      const[stats,studs]=await Promise.all([api('GET','/stats'),api('GET','/students')]);
+      students=studs;
+      document.getElementById('s-total').textContent=stats.total;
+      document.getElementById('s-avg').textContent=stats.avg;
+      document.getElementById('s-top').textContent=stats.top;
+      document.getElementById('s-gradeA').textContent=stats.gradeA;
+      document.getElementById('s-pending').textContent=stats.pendingCount;
+      updatePendingBadge(stats.pendingCount);
+      renderGradeBars(); renderRecent();
+    }catch(e){toast(e.message,'error');}
+  }
+
+  function updatePendingBadge(count){
+    const badge=document.getElementById('pendingBadge');
+    if(count>0){badge.textContent=count;badge.style.display='inline';}
+    else badge.style.display='none';
+  }
+
+  function getGrade(m){if(m>=85)return'A';if(m>=70)return'B';if(m>=55)return'C';if(m>=40)return'D';return'F';}
+
+  function renderGradeBars(){
+    const counts={A:0,B:0,C:0,D:0,F:0};
+    students.forEach(s=>counts[getGrade(s.marks)]++);
+    const max=Math.max(...Object.values(counts),1);
+    const colors={A:'var(--green)',B:'var(--cyan)',C:'var(--yellow)',D:'var(--orange)',F:'#ff4d4d'};
+    document.getElementById('gradeBars').innerHTML=Object.entries(counts).map(([g,c])=>`
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div style="width:20px;font-size:.78rem;font-weight:700;color:${colors[g]}">${g}</div>
+        <div style="flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden">
+          <div style="height:100%;width:${c/max*100}%;background:${colors[g]};border-radius:5px;transition:width .8s ease"></div>
+        </div>
+        <div style="width:24px;font-size:.78rem;color:var(--muted);text-align:right">${c}</div>
+      </div>`).join('');
+  }
+
+  function renderRecent(){
+    const el=document.getElementById('recentStudents'), recent=[...students].slice(-5).reverse();
+    if(!recent.length){el.innerHTML='<p style="color:var(--muted);font-size:.82rem">No students yet.</p>';return;}
+    el.innerHTML=recent.map(s=>{const g=getGrade(s.marks);return`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-weight:600;font-size:.85rem">${s.name}</div><div style="font-size:.72rem;color:var(--muted)">${s.rollNo} · ${s.branch} · ${s.year}</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-weight:700">${s.marks}<span style="color:var(--muted);font-size:.7rem">/100</span></span><span class="grade-pill grade-${g}">${g}</span></div>
+      </div>`;}).join('');
+  }
+
+  // ── PENDING APPROVALS ──
+  async function loadPending(){
+    try{
+      pending=await api('GET','/pending');
+      updatePendingBadge(pending.length);
+      renderPending();
+    }catch(e){toast(e.message,'error');}
+  }
+
+  function renderPending(){
+    const grid=document.getElementById('pendingGrid');
+    if(!pending.length){grid.innerHTML='<div class="empty-pending">🎉 No pending registrations!</div>';return;}
+    grid.innerHTML=pending.map(p=>`
+      <div class="pending-card">
+        <div class="pending-name">${p.name}</div>
+        <div class="pending-meta">
+          🎓 ${p.rollNo} &nbsp;·&nbsp; ${p.branch} &nbsp;·&nbsp; ${p.year}<br/>
+          📧 ${p.email||'—'} &nbsp;·&nbsp; 📅 Submitted: ${p.submittedAt}
+        </div>
+        <div class="pending-actions">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:.72rem;color:var(--muted);font-weight:600">Marks:</span>
+            <input class="pending-marks-input" type="number" min="0" max="100" placeholder="0-100" id="marks-${p.id}"/>
+          </div>
+          <button class="btn btn-ghost-green btn-sm" onclick="approveStudent('${p.id}')">✓ Approve</button>
+          <button class="btn btn-ghost-danger btn-sm" onclick="rejectStudent('${p.id}','${p.name}')">✕ Reject</button>
+        </div>
+      </div>`).join('');
+  }
+
+  async function approveStudent(id){
+    const marksEl=document.getElementById('marks-'+id);
+    const marks=Number(marksEl?.value)||0;
+    try{
+      const student=await api('POST',`/pending/${id}/approve`,{marks});
+      students.push(student);
+      pending=pending.filter(p=>p.id!==id);
+      updatePendingBadge(pending.length);
+      renderPending();
+      toast(`${student.name} approved!`,'success');
+    }catch(e){toast(e.message,'error');}
+  }
+
+  function rejectStudent(id,name){
+    confirmCb=async()=>{
+      try{
+        await api('DELETE',`/pending/${id}`);
+        pending=pending.filter(p=>p.id!==id);
+        updatePendingBadge(pending.length);
+        renderPending();
+        toast(`${name}'s request rejected.`,'warn');
+      }catch(e){toast(e.message,'error');}
+    };
+    document.getElementById('confirmTitle').textContent='Reject Registration?';
+    document.getElementById('confirmMsg').textContent=`This will permanently reject ${name}'s registration request.`;
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+
+  // ── STUDENTS TABLE ──
+  async function loadStudents(){try{students=await api('GET','/students');renderTable();}catch(e){toast(e.message,'error');}}
+
+  function getFiltered(){
+    const q=document.getElementById('searchInput').value.toLowerCase();
+    const b=document.getElementById('filterBranch').value, g=document.getElementById('filterGrade').value;
+    return students.filter(s=>(!q||s.name.toLowerCase().includes(q)||s.rollNo.toLowerCase().includes(q)||s.branch.toLowerCase().includes(q))&&(!b||s.branch===b)&&(!g||getGrade(s.marks)===g));
+  }
+
+  function sortBy(key){
+    if(sortKey===key)sortAsc=!sortAsc;else{sortKey=key;sortAsc=true;}
+    document.querySelectorAll('th[id]').forEach(t=>t.classList.remove('sorted'));
+    document.getElementById('th-'+key)?.classList.add('sorted');
+    currentPage=1;renderTable();
+  }
+
+  function renderTable(){
+    let data=getFiltered();
+    data.sort((a,b)=>{let va=a[sortKey],vb=b[sortKey];if(sortKey==='marks'){va=Number(va);vb=Number(vb);}else{va=String(va).toLowerCase();vb=String(vb).toLowerCase();}return sortAsc?(va>vb?1:-1):(va<vb?1:-1);});
+    const total=data.length,pages=Math.ceil(total/PAGE_SIZE)||1;
+    if(currentPage>pages)currentPage=pages;
+    const start=(currentPage-1)*PAGE_SIZE,slice=data.slice(start,start+PAGE_SIZE);
+    const tbody=document.getElementById('tableBody'),empty=document.getElementById('emptyState');
+    tbody.innerHTML='';
+    if(!total){empty.style.display='block';document.getElementById('pageInfo').textContent='';document.getElementById('pgBtns').innerHTML='';return;}
+    empty.style.display='none';
+    slice.forEach(s=>{
+      const g=getGrade(s.marks),tr=document.createElement('tr');
+      tr.innerHTML=`<td><span class="roll-badge">${s.rollNo}</span></td><td><strong>${s.name}</strong></td><td style="color:var(--muted)">${s.branch}</td><td style="color:var(--muted);font-size:.78rem">${s.year}</td><td><strong>${s.marks}</strong><span style="color:var(--muted);font-size:.7rem">/100</span></td><td><span class="grade-pill grade-${g}">${g}</span></td>
+      <td><div class="td-actions"><button class="btn btn-ghost-edit" onclick="openViewModal('${s.id}')">View</button><button class="btn btn-ghost-edit" onclick="openEditModal('${s.id}')">Edit</button><button class="btn btn-ghost-danger" onclick="askDelete('${s.id}')">Del</button></div></td>`;
+      tbody.appendChild(tr);
+    });
+    document.getElementById('pageInfo').textContent=`Showing ${start+1}–${Math.min(start+PAGE_SIZE,total)} of ${total}`;
+    const pg=document.getElementById('pgBtns');pg.innerHTML='';
+    const prev=document.createElement('button');prev.className='pg-btn';prev.textContent='←';prev.disabled=currentPage===1;prev.onclick=()=>{currentPage--;renderTable();};pg.appendChild(prev);
+    for(let i=1;i<=pages;i++){const b=document.createElement('button');b.className='pg-btn'+(i===currentPage?' active':'');b.textContent=i;b.onclick=((_i)=>()=>{currentPage=_i;renderTable();})(i);pg.appendChild(b);}
+    const next=document.createElement('button');next.className='pg-btn';next.textContent='→';next.disabled=currentPage===pages;next.onclick=()=>{currentPage++;renderTable();};pg.appendChild(next);
+  }
+
+  function openAddModal(){editId=null;document.getElementById('formTitle').textContent='Add Student';['rollNo','name','branch','year','marks','email','phone','address','password'].forEach(f=>document.getElementById('f-'+f).value='');document.getElementById('formOverlay').classList.add('open');}
+  function openEditModal(id){
+    const s=students.find(x=>x.id===id);if(!s)return;editId=id;
+    document.getElementById('formTitle').textContent='Edit Student';
+    document.getElementById('f-rollNo').value=s.rollNo;document.getElementById('f-name').value=s.name;
+    document.getElementById('f-branch').value=s.branch;document.getElementById('f-year').value=s.year;
+    document.getElementById('f-marks').value=s.marks;document.getElementById('f-email').value=s.email||'';
+    document.getElementById('f-phone').value=s.phone||'';document.getElementById('f-address').value=s.address||'';
+    document.getElementById('f-password').value='';
+    document.getElementById('viewOverlay').classList.remove('open');document.getElementById('formOverlay').classList.add('open');
+  }
+  function closeFormModal(){document.getElementById('formOverlay').classList.remove('open');editId=null;}
+
+  async function saveStudent(){
+    const rollNo=document.getElementById('f-rollNo').value.trim(),name=document.getElementById('f-name').value.trim();
+    const branch=document.getElementById('f-branch').value,year=document.getElementById('f-year').value,marks=document.getElementById('f-marks').value;
+    if(!rollNo||!name||!branch||!year||marks===''){toast('Fill all required fields.','error');return;}
+    if(Number(marks)<0||Number(marks)>100){toast('Marks must be 0–100.','error');return;}
+    const body={rollNo,name,branch,year,marks,email:document.getElementById('f-email').value.trim(),phone:document.getElementById('f-phone').value.trim(),address:document.getElementById('f-address').value.trim(),password:document.getElementById('f-password').value||undefined};
+    const btn=document.getElementById('saveBtn');btn.textContent='Saving...';btn.disabled=true;
+    try{
+      if(editId){const u=await api('PUT',`/students/${editId}`,body);students[students.findIndex(s=>s.id===editId)]=u;toast('Student updated!','success');}
+      else{const c=await api('POST','/students',body);students.push(c);toast('Student added!','success');}
+      closeFormModal();renderTable();
+    }catch(e){toast(e.message,'error');}
+    finally{btn.textContent='Save Student';btn.disabled=false;}
+  }
+
+  function openViewModal(id){
+    const s=students.find(x=>x.id===id);if(!s)return;
+    document.getElementById('viewName').textContent=s.name;
+    const g=getGrade(s.marks);
+    document.getElementById('viewContent').innerHTML=`
+      <div class="view-field"><div class="vf-label">Roll No</div><div class="vf-value" style="color:var(--pink);font-family:'Unbounded',sans-serif;font-size:.8rem">${s.rollNo}</div></div>
+      <div class="view-field"><div class="vf-label">Branch</div><div class="vf-value">${s.branch}</div></div>
+      <div class="view-field"><div class="vf-label">Year</div><div class="vf-value">${s.year}</div></div>
+      <div class="view-field"><div class="vf-label">Marks / Grade</div><div class="vf-value">${s.marks}/100 — <span class="grade-pill grade-${g}">${g}</span></div></div>
+      <div class="view-field"><div class="vf-label">Email</div><div class="vf-value" style="font-size:.82rem">${s.email||'—'}</div></div>
+      <div class="view-field"><div class="vf-label">Phone</div><div class="vf-value">${s.phone||'—'}</div></div>
+      <div class="view-field" style="grid-column:1/-1"><div class="vf-label">Address</div><div class="vf-value">${s.address||'—'}</div></div>`;
+    document.getElementById('viewEditBtn').onclick=()=>openEditModal(id);
+    document.getElementById('viewOverlay').classList.add('open');
+  }
+  function closeViewModal(){document.getElementById('viewOverlay').classList.remove('open');}
+
+  function askDelete(id){
+    confirmCb=async()=>{try{await api('DELETE',`/students/${id}`);students=students.filter(s=>s.id!==id);renderTable();toast('Student deleted.','error');}catch(e){toast(e.message,'error');}};
+    document.getElementById('confirmTitle').textContent='Delete Student?';
+    document.getElementById('confirmMsg').textContent='This will permanently remove the student record.';
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+  function askClearAll(){
+    if(!students.length){toast('No students to clear.');return;}
+    confirmCb=async()=>{try{await api('DELETE','/students');students=[];renderTable();toast('All records cleared.','error');}catch(e){toast(e.message,'error');}};
+    document.getElementById('confirmTitle').textContent='Clear All Students?';
+    document.getElementById('confirmMsg').textContent=`Delete all ${students.length} student records permanently?`;
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+  function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open');confirmCb=null;}
+  async function runConfirm(){if(confirmCb)await confirmCb();closeConfirm();}
+
+  function exportCSV(){
+    if(!students.length){toast('No data to export.','error');return;}
+    const header=['Roll No','Name','Branch','Year','Marks','Grade','Email','Phone','Address'];
+    const rows=students.map(s=>[s.rollNo,s.name,s.branch,s.year,s.marks,getGrade(s.marks),s.email,s.phone,s.address].map(v=>`"${v||''}"`).join(','));
+    const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent([header.join(','),...rows].join('\n'));a.download='students.csv';a.click();
+    toast('CSV exported!','success');
+  }
+
+  // ── STUDENT PORTAL ──
+  async function loadStudentPortal(){
+    try{
+      const[studs,ranks]=await Promise.all([api('GET','/students'),api('GET','/rankings')]);
+      students=studs;rankings=ranks;
+      renderProfile();renderClassList();renderRankings();
+    }catch(e){toast(e.message,'error');}
+  }
+
+  function studentPage(id){
+    document.querySelectorAll('#screen-student .page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('#screen-student .nav-item').forEach(n=>{n.classList.remove('active');n.querySelector('.nav-dot').style.opacity='0';});
+    document.getElementById('spage-'+id).classList.add('active');
+    const nav=document.getElementById('snav-'+id);
+    if(nav){nav.classList.add('active');nav.querySelector('.nav-dot').style.opacity='1';}
+  }
+
+  function renderProfile(){
+    if(!currentStudent)return;
+    const s=currentStudent,g=getGrade(s.marks);
+    document.getElementById('profileAvatar').textContent=s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('profileName').textContent=s.name;
+    document.getElementById('profileMeta').textContent=`${s.rollNo} · ${s.branch} · ${s.year}`;
+    document.getElementById('profileMarks').textContent=s.marks;
+    document.getElementById('profileGradePill').innerHTML=`<span class="grade-pill grade-${g}">Grade ${g}</span>`;
+    const myRank=rankings.find(r=>r.id===s.id);
+    document.getElementById('profileDetails').innerHTML=`
+      <div class="view-field"><div class="vf-label">Roll No</div><div class="vf-value" style="color:var(--cyan);font-family:'Unbounded',sans-serif;font-size:.8rem">${s.rollNo}</div></div>
+      <div class="view-field"><div class="vf-label">Branch</div><div class="vf-value">${s.branch}</div></div>
+      <div class="view-field"><div class="vf-label">Year</div><div class="vf-value">${s.year}</div></div>
+      <div class="view-field"><div class="vf-label">Class Rank</div><div class="vf-value" style="color:var(--yellow);font-family:'Unbounded',sans-serif">${myRank?'#'+myRank.rank:'—'} <span style="color:var(--muted);font-size:.75rem">of ${rankings.length}</span></div></div>
+      <div class="view-field"><div class="vf-label">Email</div><div class="vf-value" style="font-size:.82rem">${s.email||'—'}</div></div>
+      <div class="view-field"><div class="vf-label">Phone</div><div class="vf-value">${s.phone||'—'}</div></div>
+      <div class="view-field" style="grid-column:1/-1"><div class="vf-label">Address</div><div class="vf-value">${s.address||'—'}</div></div>`;
+  }
+
+  function renderClassList(){
+    const q=(document.getElementById('classSearch')?.value||'').toLowerCase();
+    const b=document.getElementById('classBranch')?.value||'';
+    const filtered=students.filter(s=>(!q||s.name.toLowerCase().includes(q)||s.rollNo.toLowerCase().includes(q))&&(!b||s.branch===b));
+    const tbody=document.getElementById('classBody');tbody.innerHTML='';
+    filtered.forEach(s=>{
+      const g=getGrade(s.marks),isMe=currentStudent&&s.id===currentStudent.id,tr=document.createElement('tr');
+      if(isMe)tr.className='my-row';
+      tr.innerHTML=`<td><span class="roll-badge cyan">${s.rollNo}</span>${isMe?'<span class="you-badge">You</span>':''}</td><td><strong>${s.name}</strong></td><td style="color:var(--muted)">${s.branch}</td><td style="color:var(--muted);font-size:.78rem">${s.year}</td><td><strong>${s.marks}</strong><span style="color:var(--muted);font-size:.7rem">/100</span></td><td><span class="grade-pill grade-${g}">${g}</span></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderRankings(){
+    const tbody=document.getElementById('rankBody');tbody.innerHTML='';
+    const medals=['🥇','🥈','🥉'];
+    rankings.forEach(s=>{
+      const g=getGrade(s.marks),isMe=currentStudent&&s.id===currentStudent.id,tr=document.createElement('tr');
+      if(isMe)tr.className='my-row';
+      tr.innerHTML=`<td><span class="rank-num rank-${s.rank}">${s.rank<=3?medals[s.rank-1]:''} #${s.rank}</span></td><td><strong>${s.name}</strong>${isMe?'<span class="you-badge">You</span>':''}</td><td><span class="roll-badge cyan">${s.rollNo}</span></td><td style="color:var(--muted)">${s.branch}</td><td><strong>${s.marks}</strong><span style="color:var(--muted);font-size:.7rem">/100</span></td><td><span class="grade-pill grade-${g}">${g}</span></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function toast(msg,type=''){const el=document.createElement('div');el.className='toast '+type;el.textContent=msg;document.getElementById('toastBox').appendChild(el);setTimeout(()=>el.remove(),3500);}
+
+  ['formOverlay','viewOverlay','confirmOverlay'].forEach(id=>{
+    document.getElementById(id).addEventListener('click',e=>{
+      if(e.target.id!==id)return;
+      if(id==='confirmOverlay')closeConfirm();
+      else if(id==='viewOverlay')closeViewModal();
+      else closeFormModal();
+    });
+  });
+</script>
+</body>
+</html>
